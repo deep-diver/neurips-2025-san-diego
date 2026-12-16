@@ -1,0 +1,63 @@
+.sailing #mini,.sailing #crosshair,.sailing .lower,.sailing .session-clock,.sailing .e-button{display:none}
+#voyage{
+  position:absolute;left:50%;bottom:calc(var(--inset) + env(safe-area-inset-bottom));
+  transform:translateX(-50%);padding:10px 10px 12px 19px;
+  white-space:nowrap;overflow:hidden;align-items:center;display:flex;gap:19px
+}
+#voyage .crossing,#voyage .helm{display:flex;align-items:center}
+#voyage .crossing{gap:13px;min-width:138px}
+#voyage .crossing>svg{color:var(--mint)}
+#voyage .crossing strong{font-weight:660;font-size:13.5px;display:block}
+#voyage .crossing small{font-size:11px;display:block;margin-top:2px;color:#e6e7f4;font-variant-numeric:tabular-nums}
+#voyage .helm{gap:3px}
+#voyage button{height:39px;min-width:39px;font-size:13px}
+#voyage .aim{padding:0 12px}
+#voyage .aim[aria-pressed=true]{color:var(--mint);background:#56cdaf24}
+#voyage .leave{padding:0 16px;color:#fff;margin-left:7px;background:#ffffff21}
+#voyage .leave:hover{background:#fff3}
+#voyage .elapsed{position:absolute;height:3px;bottom:0;left:0;right:0;background:#ffffff25}
+#voyage .elapsed div{width:100%;height:100%;background:var(--mint);transform-origin:0 0}
+#voyage .elapsed i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;bottom:0}
+@media(max-width:749px){
+  #voyage{padding:7px 6px 10px 12px;gap:8px}
+  #voyage .crossing{min-width:127px;gap:9px}
+  #voyage .aim span{display:none}
+  #voyage .aim,#voyage .leave{padding:0 9px}
+  #voyage .helm{gap:0}
+  #voyage .leave{margin-left:0}
+}
+@media(max-width:519px), (pointer:coarse) and (max-width:649px){
+  #voyage{display:grid;grid-template-columns:minmax(0,1fr);width:min(336px,calc(100vw - 24px));padding:10px 10px 11px;gap:6px}
+  #voyage .crossing{min-width:0;padding:0 4px;gap:6px}
+  #voyage .crossing>div{flex:1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+  #voyage .crossing strong{font-size:12.5px}
+  #voyage .crossing small{font-size:11px;margin:0}
+  #voyage .helm{justify-content:space-between;gap:1px}
+  #voyage button{min-width:40px;height:40px;flex:1}
+  #voyage .leave{padding:0 13px;margin-left:3px;flex:0 0 auto}
+}
+@media(max-width:365px){
+  #voyage .crossing>svg{display:none}
+  #voyage .crossing{padding:0}
+  #voyage .crossing strong{font-size:12px}
+  #voyage .crossing small{font-size:10.5px}
+  #voyage .leave{padding:0 10px}
+}
+@media(max-width:319px){
+  #voyage .crossing>div{flex-wrap:wrap}
+  #voyage button{min-width:34px}
+}
+/* Keep the left thumb free to steer, including on landscape phones. */
+@media (pointer:coarse) and (max-width:519px){
+  #voyage{bottom:calc(148px + env(safe-area-inset-bottom))}
+}
+@media (pointer:coarse) and (min-width:520px) and (max-width:959px){
+  #voyage{left:auto;right:var(--inset);transform:none}
+}
+@media (pointer:coarse) and (min-width:750px) and (max-width:829px){
+  #voyage .aim span{display:none}
+}
+
+/* Allow an unobstructed view while retaining keyboard and mouse control. */
+.panorama #hud,.panorama #toast{display:none}
+.panorama #world{cursor:none!important}

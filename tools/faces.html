@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head><base href="/"><title>Character material and articulation check</title></head><body style="margin:0;background:#acb0b6">
+<script type="module">
+import * as T from 'three'
+import {lighter} from '/src/world/guest-detail.ts'
+import {gaze as applyEyes} from '/src/world/eyes.ts'
+import {reflectVenue} from '/src/world/reflections.ts'
+import {clothing,fabricUniforms} from '/src/world/attire.ts'
+import {passTexture} from '/src/world/passes.ts'
+import frames from '/content/faces.json'
+import {preparePeople,instancedPerson} from '/src/world/people.ts'
+const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.01
+const view=new T.OrthographicCamera(-.161,.161,.161,-.161,.02,100)
+const scene=new T.Scene()
+scene.background=new T.Color(0xc1c6d3)
+const sun=new T.DirectionalLight(0xffeddf,2.68);sun.position.set(-1.43,3.5,1.82);scene.add(sun)
+const fill=new T.DirectionalLight(0xfffaf4,1.292);fill.position.set(2.5,1.315,2.164);scene.add(fill)
+const rim=new T.DirectionalLight(0xfff6da,1.79);rim.position.set(-.38,1.348,-2.62);scene.add(rim)
+scene.add(new T.HemisphereLight(0xf8faff,0xfbe6d6,1.685))
+const [people,extras]=await preparePeople()
+const root=new T.Group()
+scene.add(root)
+document.body.append(renderer.domElement)
+const rigs=people.map((r,i)=>instancedPerson(r,2,1))
+await Promise.all(rigs.map(async({mesh},i)=>{
+ mesh.material.map=await people[i].fine()
+}))
+const loader=new T.TextureLoader()
+const cache=new Map(),expressionControl=new T.Vector3(),mouthControl=new T.Vector2(),shapeControl=new T.Vector3()
+window.rigs=rigs
+window.faces=cache
+window.show=async ({ids=[-1,-2,-3,-4],width=356,height=420,span=.338,angle=0,tilt=0,focus=0,offset=null,frame=0,blink=0,talk=0,seed=.843,detail=true,grid=false,raw=false,t=0,smile=0,pout=0,gaze=0,sounds=[0,0,0,0],fit=false,dump=false,wardrobe=0,appearance=null,debug='',room='sails',dark=0}={})=>{
+ root.clear();expressionControl.set(blink,gaze,0);mouthControl.set(smile,talk);shapeControl.set(pout,sounds[3],sounds[0])
+ reflectVenue(room,false,dark,(window.time=(window.time||0)+30))
+ const count=ids.length,aspect=width*count/height
+ const isolate=count>1&&width*span/height<.371
+ renderer.setScissorTest(isolate)
+ renderer.setSize(width*count,height)
+ Object.assign(view,{left:-aspect*span*.5,right:aspect*span*.5,bottom:-span*.5,top:span*.5})
+ view.position.set(0,4,9);view.lookAt(0,4,0);view.updateProjectionMatrix()
+ const results=[]
+ for(let j=0;j<count;j++){
+    const id=ids[j],mat=new T.Matrix4().makeRotationFromEuler(new T.Euler(tilt,angle,0,'YXZ'))
+    const shift=(.5+j-count*.5)*span*width/height
+    let center,mesh
+    if(id>=0){
+       const g=extras[id]
+       center=new T.Vector3(0,g.height-.133+focus,.031)
+       if(fit){
+          const {basis,pivot:[x,y,z]}=frames[id]
+          center.set(x*.001,y*.001+focus,z*.001)
+          if(offset)center.add(new T.Vector3().fromArray(offset).applyMatrix3(new T.Matrix3().fromArray(basis)).multiplyScalar(.001))
+          mat.multiply(new T.Matrix4().setFromMatrix3(new T.Matrix3().fromArray(basis).transpose()))
+       }
+       const path='/people/close/'+id+'.jpg'
+       const nr=[id,raw,wardrobe,debug,appearance,detail].join('/')
+       if(!cache.has(nr)){
+           const map=await loader.loadAsync(path)
+           map.colorSpace=T.SRGBColorSpace;map.flipY=false;map.anisotropy=8
+           const m=new T.MeshStandardMaterial({map,roughness:.78,vertexColors:!!wardrobe})
+           const geo=wardrobe||!detail?g.geo.clone():g.geo
+           if(!detail)geo.setIndex(lighter(g.geo))
+           if(wardrobe){
+              const p=geo.attributes.position,c=new T.Color(wardrobe===true?0x2152b3:wardrobe)
+              const attr=new T.Float32BufferAttribute(new Float32Array(p.count*3),3)
+              for(let k=0;k<p.count;k++)attr.setXYZ(k,c.r,c.g,c.b)
+              geo.setAttribute('color',attr)
+           }
+           if(!raw){
+              m.onBeforeCompile=s=>{
+                s.vertexShader='attribute vec4 garment; varying vec4 vAttire;\n'+s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vAttire=garment;')
+                fabricUniforms(s,id)
+                s.uniforms.passes={value:passTexture()}
+                s.fragmentShader='uniform sampler2D passes;\n'+s.fragmentShader.replace('#include <color_fragment>', `if(vMapUv.x>3.5)diffuseColor.rgb=pow(vAttire.rgb,vec3(2.2));
+                else if(vMapUv.x>1.5)diffuseColor=texture2D(passes,vMapUv-vec2(2.,0.));
+                else{${wardrobe?clothing:''}}`)
+                applyEyes(s,id,'fit',expressionControl,mouthControl,shapeControl)
+                if(appearance)s.uniforms.stylePreview?.value.fromArray(appearance)
+                if(debug){
+                   const keys={
+                      mesh:'vec3(.5+.5*normal)',
+                      relief:'vec3(earCover,reliefSlope*.5+.5)',
+                      ear:'vec3(earCover,.0,.0)',
+                      pupil:'vMapUv.x< -2.5&&vMapUv.x> -4.5?diffuseColor.rgb:vec3(0.)',
+                      lid:'vec3(eyeBorder().z,1.-smoothstep(.0,.43,abs(vLocal.y-eyeBorder().y)),1.-smoothstep(.0,.52,abs(eyeBorder().x-vLocal.y)))',
+                      water:'vec3(highlight*4.,lidRim,1.-smoothstep(.0,.46,abs(eyeBorder().y-vLocal.y)))',
+                      ocular:'vMapUv.x< -2.5&&vMapUv.x> -4.5?vec3((vec2(-3.-vMapUv.x,vMapUv.y)-.5)*1.986+.5,1.):vec3(.1)',
+                      lashes:'vMapUv.x< -6.5&&vMapUv.x> -8.5?vec3(1.,.3,.2):vec3(.1)',
+                      brows:'vMapUv.x< -20.5?vec3(1.,.61,.219):vec3(.131)',
+                      scalp:'vMapUv.x< -18.5?vec3(.1,.8,.4):vec3(.13)',
+                      specular:'vec3(specularCut,finish,lidRim)',
+                      light:'sqrt(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)',
+                      mask:'vMapUv.x<-.5?vec3(.0,facialSkin,1.-facialSkin):vec3(1.,0.,0.)',
+                      shadow:'vMapUv.x<-.5?vec3(vCavity):vec3(1.,0.,0.)',
+                      color:'sqrt(diffuseColor.rgb)',
+                      suit:'vMapUv.x<-.5?vec3(.25):vAttire.rgb',
+                      area:'vMapUv.x<-.5?vec3(.42):texture2D(map,vMapUv).rgb'
+                   }
+                   if(['original','cover','source','overlay','strands'].includes(debug)){
+                      s.fragmentShader=s.fragmentShader.replace('finish=mix(.769,skinFinish,cover);',
+                         'albedo='+{original:'reference.rgb',cover:'vec3(cover)',source:'tone',overlay:'original',strands:'vec3(density)'}[debug]+';')
+                   }
+                   if(debug==='pupil')s.fragmentShader=s.fragmentShader.replace('return body;', 'return vec3(pupil);')
+                   if(debug==='border')s.fragmentShader=s.fragmentShader.replace('finish=.321;','finish=.321;albedo=vec3(1.-smoothstep(0.,2.,lower),1.-smoothstep(0.,3.,upper),px);')
+                   if(debug==='slope')s.fragmentShader=s.fragmentShader.replace('return body;', 'return vec3(.5+.5*slope,filterWidth);')
+                   const value=keys[debug]??'sqrt(diffuseColor.rgb)'
+                   s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>', 'gl_FragColor=vec4('+value+',1.);return;')
+                }
+              }
+              m.customProgramCacheKey=()=>'eyes-fit-'+debug+wardrobe
+           }
+           cache.set(nr,new T.Mesh(geo,m))
+       }
+       mesh=cache.get(nr)
+       mesh.matrixAutoUpdate=false
+    }else{
+       const k=-1-id
+       const rig=rigs[k]
+       center=new T.Vector3(0,[1.61,1.491,1.516,1.659][k]+focus,.088)
+       const {pose,outfit,reaction,expression}=rig
+       mesh=rig.mesh;mesh.count=1
+       pose.setXYZW(0,frame,Math.floor(frame+1),1,.961)
+       outfit.setXYZW(0,.28,.17,.082,1.031)
+       reaction.setXYZW(0,0,0,0,gaze)
+       expression.setXYZW(0,blink,talk,smile,pout)
+       rig.speech.setXYZW(0,...sounds);rig.speech.needsUpdate=true
+       expression.needsUpdate=true
+       pose.needsUpdate=outfit.needsUpdate=reaction.needsUpdate=true
+    }
+    const e=mat.clone().setPosition(shift,4,0).multiply(new T.Matrix4().makeTranslation(-center.x,-center.y,-center.z))
+    if(mesh.isInstancedMesh){mesh.setMatrixAt(0,e);mesh.instanceMatrix.needsUpdate=true}
+    else {mesh.matrix.copy(e);mesh.matrixWorldNeedsUpdate=true}
+    root.add(mesh)
+    // In an orthographic macro crop, a neighbour's hair can otherwise
+    // pass through the ear or the back of the open mouth.
+    if(isolate){
+       renderer.setScissor(j*width,0,width,height)
+       renderer.render(scene,view)
+       root.clear()
+    }
+ }
+ if(!isolate)renderer.render(scene,view)
+ renderer.setScissorTest(false)
+ return dump?renderer.domElement.toDataURL('image/jpeg',.974).split(',')[1]:true
+}
+window.ready=true
+</script></body></html>

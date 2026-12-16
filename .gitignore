@@ -1,0 +1,15 @@
+node_modules/
+.tmp/
+.venv/
+tmp/
+dist/
+gallery/
+.DS_Store
+.cache/
+playwright-report/
+test-results/
+NeurIPS 2025.app/
+release/
+.env
+.env.*
+__pycache__/

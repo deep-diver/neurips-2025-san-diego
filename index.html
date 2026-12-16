@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#171429">
+<title>NeurIPS 2025 · San Diego</title>
+<link rel="icon" href="./icon.svg?neurips-2025" type="image/svg+xml">
+<style>html,body{margin:0;background:#181a27;overflow:hidden}#world{width:100vw;height:100dvh;display:block;touch-action:none;outline:0}
+#loading{position:fixed;inset:0;display:grid;place-items:center;text-align:center;z-index:85;color:#f8f7ff;font-family:Inter,system-ui,sans-serif;background:radial-gradient(ellipse at 89% 125%,#9f687b,transparent 37%),radial-gradient(ellipse at 80% 109%,#4c2c88,transparent 62%),#14152b;transition:opacity .56s}
+#loading.done{opacity:0;pointer-events:none}#loading img{width:clamp(70px,6vw,93px);filter:drop-shadow(0 10px 21px #180e2a44)}
+#loading h1{font-weight:750;font-size:clamp(36px,4.2vw,63px);letter-spacing:-.06em;margin:16px 0 5px}
+#loading h1 span{font-weight:410}#loading strong{font-size:14px;letter-spacing:.36em;opacity:.8}
+#loading section{position:absolute;bottom:10vh;width:min(320px,76vw);font-size:13px}
+#loading progress{-webkit-appearance:none;appearance:none;border:none;background:#ffffff21;width:100%;height:3px;border-radius:99px;overflow:hidden}#loading progress::-webkit-progress-bar{background:transparent}
+#loading progress::-webkit-progress-value{background:#bdf7ef;transition:width .3s}
+#loading p{margin-top:15px;opacity:.9;line-height:1.6}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="NeurIPS 2025 San Diego 3D venue" tabindex="0"></canvas>
+<div id="app"></div>
+<div id="loading">
+ <div><img src="./icon.svg" alt=""><h1>NeurIPS <span>2025</span></h1><strong>SAN DIEGO</strong></div>
+ <section><progress max="1" value="0.04"></progress><p aria-live="polite">Loading the program</p></section>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

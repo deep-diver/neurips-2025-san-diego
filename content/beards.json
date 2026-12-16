@@ -1,0 +1,50 @@
+[
+ {
+  "id": 3,
+  "style": "short",
+  "pigment": 5716007,
+  "chance": 0.65
+ },
+ {
+  "id": 4,
+  "style": "shadow",
+  "pigment": 4601652,
+  "chance": 0.84
+ },
+ {
+  "id": 11,
+  "style": "goatee",
+  "pigment": 3810585,
+  "chance": 0.62
+ },
+ {
+  "id": 12,
+  "style": "full",
+  "pigment": 4598043,
+  "chance": 0.68
+ },
+ {
+  "id": 13,
+  "style": "moustache",
+  "pigment": 9652514,
+  "chance": 0.557
+ },
+ {
+  "id": 18,
+  "style": "short",
+  "pigment": 2759961,
+  "chance": 0.571
+ },
+ {
+  "id": 25,
+  "style": "full",
+  "pigment": 3351840,
+  "chance": 0.749
+ },
+ {
+  "id": 26,
+  "style": "chin",
+  "pigment": 3745056,
+  "chance": 0.571
+ }
+]

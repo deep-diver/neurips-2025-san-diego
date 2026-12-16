@@ -1,0 +1,49 @@
+{
+  "name": "neurips-2025-san-diego",
+  "description": "A first-person conference walk through the San Diego Convention Center",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "node tools/build.mjs",
+    "start": "node tools/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:skins": "node tools/check-skins.mjs",
+    "bake:walk": "bash tools/fetch-motion.sh && node tools/walker-poses.mjs && node tools/check-skins.mjs",
+    "test:browser": "node tools/test-browser.mjs",
+    "test:decks": "node tools/test-decks.mjs",
+    "test:board": "node tools/test-poster-guides.mjs",
+    "test:portraits": "node tools/test-portraits.mjs",
+    "test:focus": "node tools/test-focus.mjs",
+    "test:layout": "node tools/test-layout.mjs",
+    "test:guides": "node tools/test-guides.mjs",
+    "test:aisles": "node tools/test-aisles.mjs",
+    "test:flow": "node tools/test-flow.mjs",
+    "macos": "npm run build && bash tools/macos.sh",
+    "check": "tsc --noEmit",
+    "validate": "npm run check && npm test && npm run test:skins && npm run build"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.2.6",
+    "@fontsource-variable/manrope": "5.2.6",
+    "lucide": "0.540.0",
+    "n8ao": "^1.10.1",
+    "qrcode-generator": "1.4.4",
+    "three": "0.179.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "4.2.1",
+    "@gltf-transform/extensions": "4.2.1",
+    "@gltf-transform/functions": "4.2.1",
+    "@types/node": "22.18.1",
+    "@types/three": "0.179.0",
+    "esbuild": "0.25.12",
+    "meshopt-lod": "npm:meshoptimizer@1.1.1",
+    "meshoptimizer": "0.24.0",
+    "playwright": "1.56.1",
+    "sharp": "0.34.3",
+    "typescript": "5.9.2",
+    "vite": "6.4.1"
+  }
+}
